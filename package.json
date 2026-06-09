@@ -1,0 +1,14 @@
+{
+  "name": "vm-stock",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/postgres": "^0.10.0"
+  },
+  "devDependencies": {
+    "vercel": "^44.0.0"
+  }
+}

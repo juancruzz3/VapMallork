@@ -1,0 +1,16 @@
+{
+  "name": "Vape Stock Mallorca",
+  "short_name": "VapeStock",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef7f8",
+  "theme_color": "#0b1720",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

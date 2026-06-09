@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1720" />
+    <title>Vape Stock Mallorca</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="assets/logo.png" alt="Logo VM" />
+          <div>
+            <h1>VM Stock</h1>
+            <p>Vapers Mallorca</p>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="Secciones">
+          <button class="tab active" data-tab="dashboard">Panel</button>
+          <button class="tab" data-tab="sales">Ventas</button>
+          <button class="tab" data-tab="products">Productos</button>
+          <button class="tab" data-tab="cash">Caja</button>
+          <button class="tab" data-tab="history">Historial</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="ghost-btn" id="exportBtn">Exportar datos</button>
+          <label class="ghost-btn file-btn">
+            Importar copia
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Administracion personal</p>
+            <h2 id="viewTitle">Panel</h2>
+          </div>
+          <div class="topbar-actions">
+            <span id="syncBadge" class="badge">Local</span>
+            <span id="todayBadge" class="badge"></span>
+            <button class="primary-btn" data-open-modal="saleModal">Nueva venta</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="panel-toolbar">
+            <span class="muted">Periodo estadistico</span>
+            <select class="period-select" id="dashboardPeriodSelect" aria-label="Periodo estadistico"></select>
+          </div>
+          <div class="metrics-grid">
+            <article class="metric">
+              <span id="metricSalesLabel">Ventas mes actual</span>
+              <strong id="metricSalesToday">€0,00</strong>
+              <small id="metricSalesCount">0 operaciones</small>
+            </article>
+            <article class="metric">
+              <span>Beneficio estimado</span>
+              <strong id="metricProfit">€0,00</strong>
+              <small id="metricProfitLabel">Periodo seleccionado</small>
+            </article>
+            <article class="metric alert">
+              <span>Alertas stock</span>
+              <strong id="metricAlerts">0</strong>
+              <small>Productos bajo minimo</small>
+            </article>
+            <article class="metric">
+              <span>Valor inventario</span>
+              <strong id="metricInventoryValue">€0,00</strong>
+              <small>Precio de coste</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Stock critico</h3>
+                <button class="mini-btn" data-tab-jump="products">Gestionar</button>
+              </div>
+              <div id="lowStockList" class="stack-list empty-ready"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>Mas vendidos</h3>
+                <span class="muted" id="topProductsPeriod">Mes actual</span>
+              </div>
+              <div id="topProducts" class="rank-list empty-ready"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Resumen rapido</h3>
+              <span class="muted">Datos utiles para decidir reposicion</span>
+            </div>
+            <div id="insights" class="insights"></div>
+          </section>
+
+          <section class="panel spaced-panel">
+            <div class="panel-head">
+              <h3>Ventas por localidad</h3>
+              <span class="muted" id="locationStatsPeriod">Periodo seleccionado</span>
+            </div>
+            <div id="locationStats" class="location-stats empty-ready"></div>
+          </section>
+        </section>
+
+        <section id="sales" class="view">
+          <div class="action-row">
+            <button class="primary-btn" data-open-modal="saleModal">Registrar venta</button>
+            <button class="secondary-btn" data-open-modal="expenseModal">Registrar gasto</button>
+            <button class="secondary-btn" data-open-modal="locationModal">Localidades</button>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Ventas recientes</h3>
+              <span class="muted" id="salesTotalLabel"></span>
+            </div>
+            <div id="salesList" class="table-list empty-ready"></div>
+          </section>
+        </section>
+
+        <section id="products" class="view">
+          <div class="action-row">
+            <button class="primary-btn" data-open-modal="productModal">Nuevo producto</button>
+            <button class="secondary-btn" data-open-modal="stockModal">Mover stock</button>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Inventario</h3>
+              <input id="productSearch" class="search" type="search" placeholder="Buscar producto, sabor o proveedor" />
+            </div>
+            <div id="productsList" class="product-grid empty-ready"></div>
+          </section>
+        </section>
+
+        <section id="cash" class="view">
+          <div class="metrics-grid cash-metrics">
+            <article class="metric">
+              <span>Dinero total en caja</span>
+              <strong id="cashIncome">€0,00</strong>
+            </article>
+            <article class="metric">
+              <span>Efectivo</span>
+              <strong id="cashExpenses">€0,00</strong>
+            </article>
+            <article class="metric">
+              <span>Transferencia / Banco</span>
+              <strong id="cashBalance">€0,00</strong>
+            </article>
+          </div>
+          <div class="action-row">
+            <button class="secondary-btn" data-open-modal="expenseModal">Agregar gasto</button>
+            <button class="secondary-btn" data-open-modal="withdrawalModal">Retiro de ganancias</button>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Movimientos de caja</h3>
+              <span class="muted">Ventas, gastos y retiros</span>
+            </div>
+            <div id="cashList" class="table-list empty-ready"></div>
+          </section>
+        </section>
+
+        <section id="history" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Historial operativo</h3>
+              <span class="muted">Stock, ventas, gastos y retiros</span>
+            </div>
+            <div id="historyList" class="table-list empty-ready"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="productModal" aria-hidden="true">
+      <form class="modal-card" id="productForm">
+        <div class="modal-head">
+          <h3 id="productModalTitle">Nuevo producto</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <input type="hidden" id="productId" />
+        <div class="form-grid">
+          <label>Nombre<input id="productName" required placeholder="Elf Bar Blue Razz" /></label>
+          <label>Sabor<input id="productFlavor" placeholder="Blue Razz" /></label>
+          <label>Categoria
+            <select id="productCategory">
+              <option>Desechable</option>
+              <option>Pod</option>
+              <option>Liquido</option>
+              <option>Resistencia</option>
+              <option>Accesorio</option>
+            </select>
+          </label>
+          <label>Proveedor<input id="productSupplier" placeholder="Proveedor" /></label>
+          <label>Coste unitario<input id="productCost" type="number" min="0" step="0.01" required /></label>
+          <label>Precio venta<input id="productPrice" type="number" min="0" step="0.01" required /></label>
+          <label>Stock actual<input id="productStock" type="number" min="0" step="1" required /></label>
+          <label>Minimo alerta<input id="productMinStock" type="number" min="0" step="1" required value="5" /></label>
+        </div>
+        <label class="full-label">Notas internas<textarea id="productNotes" rows="3" placeholder="Lote, ubicacion, condiciones del proveedor..."></textarea></label>
+        <button class="primary-btn full" type="submit">Guardar producto</button>
+      </form>
+    </div>
+
+    <div class="modal" id="saleModal" aria-hidden="true">
+      <form class="modal-card" id="saleForm">
+        <div class="modal-head">
+          <h3>Registrar venta</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-grid">
+          <label>Producto<select id="saleProduct" required></select></label>
+          <label>Cantidad<input id="saleQuantity" type="number" min="1" step="1" value="1" required /></label>
+          <label>Precio unitario<input id="salePrice" type="number" min="0" step="0.01" required /></label>
+          <label>Metodo de pago
+            <select id="salePayment">
+              <option>Efectivo</option>
+              <option>Transferencia</option>
+            </select>
+          </label>
+          <label>Localidad<select id="saleLocation" required></select></label>
+        </div>
+        <label class="full-label">Nota<textarea id="saleNote" rows="2" placeholder="Cliente interno, entrega, descuento..."></textarea></label>
+        <div class="sale-preview" id="salePreview">Total: €0,00</div>
+        <button class="primary-btn full" type="submit">Confirmar venta</button>
+      </form>
+    </div>
+
+    <div class="modal" id="stockModal" aria-hidden="true">
+      <form class="modal-card" id="stockForm">
+        <div class="modal-head">
+          <h3>Mover stock</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-grid">
+          <label>Producto<select id="stockProduct" required></select></label>
+          <label>Tipo
+            <select id="stockType">
+              <option value="in">Entrada</option>
+              <option value="out">Salida manual</option>
+            </select>
+          </label>
+          <label>Cantidad<input id="stockQuantity" type="number" min="1" step="1" value="1" required /></label>
+          <label>Motivo<input id="stockReason" placeholder="Reposicion, rotura, ajuste..." /></label>
+        </div>
+        <button class="primary-btn full" type="submit">Guardar movimiento</button>
+      </form>
+    </div>
+
+    <div class="modal" id="expenseModal" aria-hidden="true">
+      <form class="modal-card" id="expenseForm">
+        <div class="modal-head">
+          <h3>Registrar gasto</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-grid">
+          <label>Concepto<input id="expenseConcept" required placeholder="Compra proveedor, transporte..." /></label>
+          <label>Importe<input id="expenseAmount" type="number" min="0" step="0.01" required /></label>
+          <label>Metodo
+            <select id="expensePayment">
+              <option>Efectivo</option>
+              <option>Transferencia</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary-btn full" type="submit">Guardar gasto</button>
+      </form>
+    </div>
+
+    <div class="modal" id="withdrawalModal" aria-hidden="true">
+      <form class="modal-card" id="withdrawalForm">
+        <div class="modal-head">
+          <h3>Retiro de ganancias</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-grid">
+          <label>Concepto<input id="withdrawalConcept" required placeholder="Retiro personal, reinversion..." /></label>
+          <label>Importe<input id="withdrawalAmount" type="number" min="0" step="0.01" required /></label>
+          <label>Metodo
+            <select id="withdrawalPayment">
+              <option>Efectivo</option>
+              <option>Transferencia</option>
+            </select>
+          </label>
+        </div>
+        <button class="primary-btn full" type="submit">Guardar retiro</button>
+      </form>
+    </div>
+
+    <div class="modal" id="locationModal" aria-hidden="true">
+      <form class="modal-card" id="locationForm">
+        <div class="modal-head">
+          <h3>Localidades</h3>
+          <button type="button" class="icon-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="inline-form">
+          <label>Nueva localidad<input id="locationName" required placeholder="Palma, Inca, Manacor..." /></label>
+          <button class="primary-btn" type="submit">Agregar</button>
+        </div>
+        <div id="locationsList" class="stack-list location-list"></div>
+      </form>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
